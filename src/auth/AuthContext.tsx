@@ -54,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const email = decodeEmail(idToken);
     if (!NUTFES_EMAIL_PATTERN.test(email)) {
       setUser(null);
-      setError("実行委員のメールアドレス（NN.x.姓.nutfes@gmail.com形式）でサインインしてください");
+      setError("このGoogleアカウントではサインインできません。実行委員のメールアドレスでサインインしてください");
       return;
     }
     setError(null);
