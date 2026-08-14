@@ -1,35 +1,40 @@
-# Tracking-Parking — Web (tracking-parking-web)
+# Tracking-Parking — Manager (tracking-parking-manager)
 
-React + Vite + MUI 製の公開ビューア。各駐車場の空き台数を5秒ごとに自動更新して表示する。
-閲覧自体はログイン不要。Googleでサインインすると、その場で駐車台数を1台単位で手動増減できる
-（実行委員の `NN.x.姓.nutfes@gmail.com` 形式のアカウントであれば誰でも、承認リストは不要）。
-駐車場・デバイスの登録やリセットなど、より強い操作権限が要る機能は
-[admin-web](https://github.com/NUTFes/tracking-parking-admin-web) の担当。
+React + Vite + MUI 製の駐車場管理者向けコンソール。実行委員の`NN.x.姓.nutfes@gmail.com`形式の
+Googleアカウントでサインインしないと何も表示されない（`admin-web`と同様、未ログインでは
+コンテンツ非表示）。サインイン後は各駐車場の現在台数を1台単位で手動増減できる（承認リストは
+不要、フォーマットが正しいアカウントであれば誰でも）。
+
+お客さん向けの閲覧専用画面は [web](https://github.com/NUTFes/tracking-parking-web)（ログイン不要、
+READONLY）が別サービスとして担当。駐車場・デバイスの登録やリセットなど、より強い操作権限が
+要る機能は [admin-web](https://github.com/NUTFes/tracking-parking-admin-web) の担当。
 
 [tracking-parking-center](https://github.com/NUTFes/tracking-parking-center) から
-`services/web` としてcloneして使う想定（プロジェクト全体のセットアップ手順はそちらを参照）。
+`services/manager` としてcloneして使う想定（プロジェクト全体のセットアップ手順はそちらを参照）。
 
 ## フロントエンド開発
 
 ```bash
 cp .env.example .env   # VITE_API_BASE_URL・VITE_GOOGLE_CLIENT_ID
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # 型チェック + 本番ビルド
+npm run dev -- --port 5175   # vite.config.tsのデフォルト5173との混同に注意し--portを指定
+npm run build                 # 型チェック + 本番ビルド
 ```
 
-`admin-web` とは別々の Vite プロジェクトで、`src/api` 配下のAPIクライアントなどのコードは
-意図的に重複させている（2画面だけの規模でモノレポの共有パッケージ化をするほどではないため）。
-API のレスポンス型を変更した場合は `admin-web` 側にも反映すること。
+`web`・`admin-web` とは別々の Vite プロジェクトで、`src/api` 配下のAPIクライアントなどのコードは
+意図的に重複させている（3画面だけの規模でモノレポの共有パッケージ化をするほどではないため）。
+API のレスポンス型を変更した場合は他の2つにも反映すること。
 
 ## 認証（クライアント側の実装）
 
 `admin-web` とは認証の作りが根本的に異なる。ここにはサーバー側セッション（アクセストークン・
 リフレッシュトークン）が一切ない、ステートレスな設計:
 
+- `App.tsx` がGate役: `useAuth()`の`user`が`null`なら`LoginForm`（Google Sign-Inボタンのみの
+  画面）、あればサインイン済み前提の`Dashboard`を表示する。ページをリロードすればサインアウト
+  状態に戻り、また`LoginForm`からサインインし直す（永続化しない）。
 - `src/auth/AuthContext.tsx` は、`@react-oauth/google` の `<GoogleLogin>` から受け取ったIDトークンを
-  **メモリ上に保持するだけ**（サーバーへの問い合わせなし）。ページをリロードすればサインアウト
-  状態に戻り、また `<GoogleLogin>` でサインインし直す。
+  **メモリ上に保持するだけ**（サーバーへの問い合わせなし）。
 - 台数調整（`POST /parking-lots/{id}/adjust`）のたびに、保持しているIDトークンをそのまま
   `Authorization: Bearer <IDトークン>` として送る（`src/hooks/useParkingLotAdjust.ts`）。サーバーは
   毎回Googleに再検証する。許可リストという概念はなく、フォーマットが正しいアカウントなら通る。
