@@ -11,11 +11,12 @@ type Props = {
 };
 
 const adjustButtonSx = {
-  width: 48,
-  height: 48,
+  width: 60,
+  height: 60,
   border: 1,
   borderColor: "divider",
   bgcolor: "action.hover",
+  "& svg": { fontSize: 32 },
 } as const;
 
 export function ParkingLotTile({ lot, onAdjusted }: Props) {
