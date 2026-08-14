@@ -1,5 +1,6 @@
 import { Alert, Box, CircularProgress, Container, Stack, Typography } from "@mui/material";
 import { api } from "./api/client";
+import { AuthControl } from "./components/AuthControl";
 import { ParkingLotTile } from "./components/ParkingLotTile";
 import { usePolling } from "./hooks/usePolling";
 
@@ -10,14 +11,21 @@ function App() {
 
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, sm: 6 } }}>
-      <Box sx={{ mb: { xs: 3, sm: 4 } }}>
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
-          Tracking-Parking 駐車場空き状況
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          5秒ごとに自動更新されます
-        </Typography>
-      </Box>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={2}
+        sx={{ justifyContent: "space-between", alignItems: { sm: "flex-start" }, mb: { xs: 3, sm: 4 } }}
+      >
+        <Box>
+          <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+            Tracking-Parking 駐車場空き状況
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            5秒ごとに自動更新されます。サインインすると台数を手動で増減できます
+          </Typography>
+        </Box>
+        <AuthControl />
+      </Stack>
 
       {parkingLots.error && (
         <Alert severity="error" sx={{ mb: 3 }}>
@@ -32,7 +40,7 @@ function App() {
       ) : (
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
           {parkingLots.data?.map((lot) => (
-            <ParkingLotTile key={lot.id} lot={lot} />
+            <ParkingLotTile key={lot.id} lot={lot} onAdjusted={parkingLots.refresh} />
           ))}
           {parkingLots.data?.length === 0 && (
             <Typography color="text.secondary">登録済みの駐車場がありません</Typography>
