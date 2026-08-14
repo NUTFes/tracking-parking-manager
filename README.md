@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# トラパ 駐車場管理センター — Web (tracking-parking-web)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite + MUI 製の公開ビューア。各駐車場の空き台数を5秒ごとに自動更新して表示するだけの
+画面で、ログインや操作系エンドポイントは一切持たない（登録・編集・削除などの操作は
+[admin-web](https://github.com/NUTFes/tracking-parking-admin-web) の担当）。
 
-Currently, two official plugins are available:
+[tracking-parking-center](https://github.com/NUTFes/tracking-parking-center) から
+`services/web` としてcloneして使う想定（プロジェクト全体のセットアップ手順はそちらを参照）。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## フロントエンド開発
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cp .env.example .env   # VITE_API_BASE_URL（既定: http://localhost:8000）
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # 型チェック + 本番ビルド
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`admin-web` とは別々の Vite プロジェクトで、`src/api` 配下のAPIクライアントなどのコードは
+意図的に重複させている（2画面だけの規模でモノレポの共有パッケージ化をするほどではないため）。
+API のレスポンス型を変更した場合は `admin-web` 側にも反映すること。
+
+## License
+
+MIT License. 詳細は [LICENSE](LICENSE) を参照。
