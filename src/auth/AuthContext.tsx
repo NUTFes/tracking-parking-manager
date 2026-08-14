@@ -9,20 +9,29 @@ export type GoogleUser = {
 
 type AuthContextValue = {
   user: GoogleUser | null;
+  error: string | null;
   login: (credential: CredentialResponse) => void;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Decoded purely for display (showing "signed in as ...") — never trusted for
+// Same format the server enforces (services/api/app/google_auth.py). Checking
+// it here too is purely a UX shortcut — it lets us reject a non-NUTFes
+// account immediately after Google sign-in instead of silently showing the
+// adjust controls and only failing once the user actually tries to use them.
+// The server re-verifies on every real request regardless; this check carries
+// no security weight on its own.
+const NUTFES_EMAIL_PATTERN = /^\d{2}\.[a-z]\.[a-z]+\.nutfes@gmail\.com$/;
+
+// Decoded purely for display/format-checking — never trusted for
 // authorization. The server re-verifies the raw ID token's signature on every
 // /adjust request; this is just reading the same JWT's payload client-side.
 function decodeEmail(idToken: string): string {
   try {
     const [, payloadB64] = idToken.split(".");
     const payload = JSON.parse(atob(payloadB64.replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof payload.email === "string" ? payload.email : "";
+    return typeof payload.email === "string" ? payload.email.toLowerCase() : "";
   } catch {
     return "";
   }
@@ -34,16 +43,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // a count. See services/api README's "一般ユーザー認証" for why this is
   // stateless (no AT/RT pair issued, unlike admin-web).
   const [user, setUser] = useState<GoogleUser | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const login = (credential: CredentialResponse) => {
     const idToken = credential.credential;
-    if (!idToken) return;
-    setUser({ email: decodeEmail(idToken), idToken });
+    if (!idToken) {
+      setError("Googleからの応答が不正です");
+      return;
+    }
+    const email = decodeEmail(idToken);
+    if (!NUTFES_EMAIL_PATTERN.test(email)) {
+      setUser(null);
+      setError("実行委員のメールアドレス（NN.x.姓.nutfes@gmail.com形式）でサインインしてください");
+      return;
+    }
+    setError(null);
+    setUser({ email, idToken });
   };
 
-  const logout = () => setUser(null);
+  const logout = () => {
+    setUser(null);
+    setError(null);
+  };
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, error, login, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

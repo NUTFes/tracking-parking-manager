@@ -3,7 +3,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../auth/AuthContext";
 
 export function AuthControl() {
-  const { user, login, logout } = useAuth();
+  const { user, error, login, logout } = useAuth();
 
   if (user) {
     return (
@@ -18,5 +18,14 @@ export function AuthControl() {
     );
   }
 
-  return <GoogleLogin size="medium" onSuccess={login} onError={() => {}} />;
+  return (
+    <Stack spacing={0.5} sx={{ alignItems: { xs: "flex-start", sm: "flex-end" } }}>
+      <GoogleLogin size="medium" onSuccess={login} onError={() => {}} />
+      {error && (
+        <Typography variant="caption" color="error" sx={{ maxWidth: 260, textAlign: { xs: "left", sm: "right" } }}>
+          {error}
+        </Typography>
+      )}
+    </Stack>
+  );
 }
