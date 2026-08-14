@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function ParkingLotTile({ lot, onAdjusted }: Props) {
-  const { hasCapacity, available, ratio, color, isFull } = useParkingLotAvailability(lot);
+  const { hasCapacity, ratio, color, isFull } = useParkingLotAvailability(lot);
   const { canAdjust, pending, error, adjust } = useParkingLotAdjust(lot.id, onAdjusted);
 
   return (
@@ -35,23 +35,23 @@ export function ParkingLotTile({ lot, onAdjusted }: Props) {
 
         {hasCapacity ? (
           <>
-            <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mt: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, mt: 1.5 }}>
               <Typography variant="h3" color={`${color}.main`} sx={{ fontWeight: 700 }}>
-                {available}
+                {lot.current_count}
+              </Typography>
+              <Typography variant="h5" color="text.secondary" sx={{ fontWeight: 600 }}>
+                / {lot.capacity}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                台 空き
+                台
               </Typography>
               {isFull && <Chip label="満車" color="error" variant="outlined" size="small" />}
             </Box>
-            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-              定員 {lot.capacity} 台中
-            </Typography>
             <LinearProgress
               variant="determinate"
-              value={ratio * 100}
+              value={Math.min(100, ratio * 100)}
               color={color}
-              aria-label={`${lot.name}の空き状況`}
+              aria-label={`${lot.name}の駐車状況`}
               sx={{ mt: 1.5, height: 8, borderRadius: 4 }}
             />
           </>

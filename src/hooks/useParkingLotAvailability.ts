@@ -1,19 +1,21 @@
 import type { ParkingLot } from "../api/types";
 
-type AvailabilityColor = "error" | "warning" | "success" | "primary";
+type OccupancyColor = "error" | "warning" | "success" | "primary";
 
-function colorForRatio(ratio: number): AvailabilityColor {
-  if (ratio <= 0.05) return "error";
-  if (ratio <= 0.2) return "warning";
+function colorForOccupancy(ratio: number): OccupancyColor {
+  if (ratio >= 0.95) return "error";
+  if (ratio >= 0.8) return "warning";
   return "success";
 }
 
 export function useParkingLotAvailability(lot: ParkingLot) {
   const hasCapacity = lot.capacity > 0;
-  const available = hasCapacity ? Math.max(0, lot.capacity - lot.current_count) : null;
-  const ratio = hasCapacity ? available! / lot.capacity : 0;
-  const color: AvailabilityColor = hasCapacity ? colorForRatio(ratio) : "primary";
-  const isFull = hasCapacity && available === 0;
+  // Occupancy ratio, not availability — current_count is shown as-is (not
+  // clamped to capacity), so a lot pushed over capacity via manual
+  // adjustments stays visible instead of silently reading "0 available".
+  const ratio = hasCapacity ? lot.current_count / lot.capacity : 0;
+  const color: OccupancyColor = hasCapacity ? colorForOccupancy(ratio) : "primary";
+  const isFull = hasCapacity && lot.current_count >= lot.capacity;
 
-  return { hasCapacity, available, ratio, color, isFull };
+  return { hasCapacity, ratio, color, isFull };
 }
