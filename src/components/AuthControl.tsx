@@ -25,6 +25,9 @@ export function AuthControl() {
 
   return (
     <Stack spacing={0.5} sx={{ alignItems: { xs: "flex-start", sm: "flex-end" } }}>
+      <Typography variant="caption" color="text.secondary">
+        駐車場管理者ログイン
+      </Typography>
       <GoogleLogin size="medium" onSuccess={login} onError={() => {}} />
       {error && (
         <Typography variant="caption" color="error" sx={{ maxWidth: 260, textAlign: { xs: "left", sm: "right" } }}>
