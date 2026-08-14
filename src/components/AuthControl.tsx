@@ -7,13 +7,18 @@ export function AuthControl() {
 
   if (user) {
     return (
-      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-        <Typography variant="body2" color="text.secondary">
-          {user.email}
+      <Stack spacing={0.5} sx={{ alignItems: { xs: "flex-start", sm: "flex-end" } }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <Typography variant="body2" color="text.secondary">
+            {user.email}
+          </Typography>
+          <Button size="small" onClick={logout}>
+            サインアウト
+          </Button>
+        </Stack>
+        <Typography variant="caption" color="text.secondary" sx={{ textAlign: { xs: "left", sm: "right" } }}>
+          カードの＋/－ボタン、またはカードのダブルタップで台数を増減できます
         </Typography>
-        <Button size="small" onClick={logout}>
-          サインアウト
-        </Button>
       </Stack>
     );
   }

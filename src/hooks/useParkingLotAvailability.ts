@@ -16,6 +16,9 @@ export function useParkingLotAvailability(lot: ParkingLot) {
   const ratio = hasCapacity ? lot.current_count / lot.capacity : 0;
   const color: OccupancyColor = hasCapacity ? colorForOccupancy(ratio) : "primary";
   const isFull = hasCapacity && lot.current_count >= lot.capacity;
+  // How far over the nominal capacity, if at all (e.g. squeezed-in cars) —
+  // shown as "満車＋N" instead of being hidden behind a plain "満車".
+  const overCount = hasCapacity ? Math.max(0, lot.current_count - lot.capacity) : 0;
 
-  return { hasCapacity, ratio, color, isFull };
+  return { hasCapacity, ratio, color, isFull, overCount };
 }

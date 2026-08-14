@@ -10,24 +10,51 @@ type Props = {
   onAdjusted: () => void;
 };
 
+const adjustButtonSx = {
+  width: 48,
+  height: 48,
+  border: 1,
+  borderColor: "divider",
+  bgcolor: "action.hover",
+} as const;
+
 export function ParkingLotTile({ lot, onAdjusted }: Props) {
-  const { hasCapacity, ratio, color, isFull } = useParkingLotAvailability(lot);
+  const { hasCapacity, ratio, color, isFull, overCount } = useParkingLotAvailability(lot);
   const { canAdjust, pending, error, adjust } = useParkingLotAdjust(lot.id, onAdjusted);
 
   return (
-    <Card variant="outlined" sx={{ width: { xs: "100%", sm: 220 }, borderRadius: 3 }}>
-      <CardContent>
+    <Card
+      variant="outlined"
+      onDoubleClick={canAdjust && !pending ? () => adjust(1) : undefined}
+      sx={{
+        width: { xs: "100%", sm: 260 },
+        borderRadius: 3,
+        cursor: canAdjust ? "pointer" : "default",
+        userSelect: canAdjust ? "none" : "auto",
+      }}
+    >
+      <CardContent sx={{ p: 2.5 }}>
         <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 600, lineHeight: 1.4 }}>
             {lot.name}
           </Typography>
           {canAdjust && (
-            <Stack direction="row" spacing={0.5}>
-              <IconButton size="small" disabled={pending} onClick={() => adjust(-1)} aria-label={`${lot.name}を1台減らす`}>
-                <RemoveIcon fontSize="small" />
+            <Stack direction="row" spacing={1} onDoubleClick={(e) => e.stopPropagation()}>
+              <IconButton
+                disabled={pending}
+                onClick={() => adjust(-1)}
+                aria-label={`${lot.name}を1台減らす`}
+                sx={adjustButtonSx}
+              >
+                <RemoveIcon />
               </IconButton>
-              <IconButton size="small" disabled={pending} onClick={() => adjust(1)} aria-label={`${lot.name}を1台増やす`}>
-                <AddIcon fontSize="small" />
+              <IconButton
+                disabled={pending}
+                onClick={() => adjust(1)}
+                aria-label={`${lot.name}を1台増やす`}
+                sx={adjustButtonSx}
+              >
+                <AddIcon />
               </IconButton>
             </Stack>
           )}
@@ -35,7 +62,7 @@ export function ParkingLotTile({ lot, onAdjusted }: Props) {
 
         {hasCapacity ? (
           <>
-            <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, mt: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, mt: 1.5, flexWrap: "wrap" }}>
               <Typography variant="h3" color={`${color}.main`} sx={{ fontWeight: 700 }}>
                 {lot.current_count}
               </Typography>
@@ -45,7 +72,14 @@ export function ParkingLotTile({ lot, onAdjusted }: Props) {
               <Typography variant="body2" color="text.secondary">
                 台
               </Typography>
-              {isFull && <Chip label="満車" color="error" variant="outlined" size="small" />}
+              {isFull && (
+                <Chip
+                  label={overCount > 0 ? `満車＋${overCount}` : "満車"}
+                  color="error"
+                  variant="outlined"
+                  size="small"
+                />
+              )}
             </Box>
             <LinearProgress
               variant="determinate"
