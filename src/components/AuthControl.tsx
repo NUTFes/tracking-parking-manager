@@ -17,7 +17,7 @@ export function AuthControl() {
           </Button>
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ textAlign: { xs: "left", sm: "right" } }}>
-          カードの＋/－ボタン、またはカードのダブルタップで台数を増減できます
+          カードの＋/－ボタンで台数を増減できます（ダブルタップでも＋1できます）
         </Typography>
       </Stack>
     );
