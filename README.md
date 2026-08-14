@@ -1,4 +1,4 @@
-# トラパ 駐車場管理センター — Web (tracking-parking-web)
+# Tracking-Parking — Web (tracking-parking-web)
 
 React + Vite + MUI 製の公開ビューア。各駐車場の空き台数を5秒ごとに自動更新して表示するだけの
 画面で、ログインや操作系エンドポイントは一切持たない（登録・編集・削除などの操作は

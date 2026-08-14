@@ -12,7 +12,7 @@ function App() {
     <Container maxWidth="md" sx={{ py: { xs: 3, sm: 6 } }}>
       <Box sx={{ mb: { xs: 3, sm: 4 } }}>
         <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
-          トラパ 駐車場空き状況
+          Tracking-Parking 駐車場空き状況
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
           5秒ごとに自動更新されます
