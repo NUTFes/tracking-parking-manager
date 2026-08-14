@@ -88,6 +88,11 @@ export function ParkingLotTile({ lot, onAdjusted }: Props) {
               aria-label={`${lot.name}の駐車状況`}
               sx={{ mt: 1.5, height: 8, borderRadius: 4 }}
             />
+            {lot.has_device && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.75 }}>
+                システム集計: {lot.system_count} 台
+              </Typography>
+            )}
           </>
         ) : (
           <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mt: 1.5 }}>
