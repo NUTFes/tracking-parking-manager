@@ -25,12 +25,9 @@ export function ParkingLotTile({ lot, onAdjusted }: Props) {
   return (
     <Card
       variant="outlined"
-      onDoubleClick={canAdjust && !pending ? () => adjust(1) : undefined}
       sx={{
         width: { xs: "100%", sm: 260 },
         borderRadius: 3,
-        cursor: canAdjust ? "pointer" : "default",
-        userSelect: canAdjust ? "none" : "auto",
       }}
     >
       <CardContent sx={{ p: 2.5 }}>
@@ -39,7 +36,7 @@ export function ParkingLotTile({ lot, onAdjusted }: Props) {
             {lot.name}
           </Typography>
           {canAdjust && (
-            <Stack direction="row" spacing={1} onDoubleClick={(e) => e.stopPropagation()}>
+            <Stack direction="row" spacing={1}>
               <IconButton
                 disabled={pending}
                 onClick={() => adjust(-1)}
