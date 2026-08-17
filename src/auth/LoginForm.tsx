@@ -1,9 +1,26 @@
+import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
+import type { CredentialResponse } from "@react-oauth/google";
 import { Alert, Box, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useAuth } from "./AuthContext";
 
 export function LoginForm() {
   const { error, login } = useAuth();
+  // Separate from AuthContext's `error`: that one covers a credential Google
+  // DID return (wrong email format, etc.); this covers the widget itself
+  // never producing a credential at all (network issue, popup blocked...).
+  const [googleError, setGoogleError] = useState<string | null>(null);
+
+  const handleSuccess = (credential: CredentialResponse) => {
+    setGoogleError(null);
+    login(credential);
+  };
+
+  const handleError = () => {
+    setGoogleError("Googleサインインに失敗しました");
+  };
+
+  const displayedError = googleError ?? error;
 
   return (
     <Box sx={{ maxWidth: 360, mx: "auto", mt: 12, px: 2 }}>
@@ -16,8 +33,8 @@ export function LoginForm() {
             <Typography variant="body2" color="text.secondary" align="center">
               実行委員のGoogleアカウントでサインインしてください
             </Typography>
-            <GoogleLogin onSuccess={login} onError={() => {}} />
-            {error && <Alert severity="error">{error}</Alert>}
+            <GoogleLogin onSuccess={handleSuccess} onError={handleError} />
+            {displayedError && <Alert severity="error">{displayedError}</Alert>}
           </Stack>
         </CardContent>
       </Card>

@@ -11,7 +11,9 @@ type AuthContextValue = {
   user: GoogleUser | null;
   error: string | null;
   login: (credential: CredentialResponse) => void;
-  logout: () => void;
+  // `reason`, if given, is shown on the login screen the user is returned to
+  // (e.g. "your session expired, please sign in again").
+  logout: (reason?: string) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -61,9 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser({ email, idToken });
   };
 
-  const logout = () => {
+  const logout = (reason?: string) => {
     setUser(null);
-    setError(null);
+    setError(reason ?? null);
   };
 
   return <AuthContext.Provider value={{ user, error, login, logout }}>{children}</AuthContext.Provider>;

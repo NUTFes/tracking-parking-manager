@@ -13,7 +13,7 @@ export function AuthControl() {
         <Typography variant="body2" color="text.secondary">
           {user.email}
         </Typography>
-        <Button size="small" onClick={logout}>
+        <Button size="small" onClick={() => logout()}>
           サインアウト
         </Button>
       </Stack>

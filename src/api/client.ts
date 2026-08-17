@@ -2,6 +2,17 @@ import type { ParkingLot } from "./types";
 
 const BASE_URL = `${import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"}/api/v1`;
 
+// Carries the HTTP status alongside the message so callers can distinguish
+// "expired Google ID token, please sign in again" (401) from other failures.
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 // Server errors come back as {"detail": "..."} (our handlers) or, for request
 // validation failures, {"detail": [{msg: "...", ...}, ...]} (FastAPI/Pydantic
 // default). Either way we want just the human-readable sentence(s), not the
@@ -21,12 +32,14 @@ async function extractErrorMessage(response: Response): Promise<string> {
   return body || `エラーが発生しました（${response.status}）`;
 }
 
+// No endpoint manager calls ever returns 204 (unlike admin-web's DELETE
+// endpoints) — both listParkingLots and adjustParkingLot always get a body
+// back, so there's no 204-handling branch here.
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, init);
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response));
+    throw new ApiError(await extractErrorMessage(response), response.status);
   }
-  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
