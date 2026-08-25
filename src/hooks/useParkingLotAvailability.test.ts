@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useParkingLotAvailability } from "./useParkingLotAvailability";
+import { getOccupancyColor, useParkingLotAvailability } from "./useParkingLotAvailability";
 import type { ParkingLot } from "../api/types";
 
 function lot(overrides: Partial<ParkingLot> = {}): ParkingLot {
@@ -15,6 +15,24 @@ function lot(overrides: Partial<ParkingLot> = {}): ParkingLot {
     ...overrides,
   };
 }
+
+describe("getOccupancyColor", () => {
+  it("収容台数が0以下の場合はprimary（未設定扱い）を返すことを確認する", () => {
+    expect(getOccupancyColor(lot({ capacity: 0, current_count: 5 }))).toBe("primary");
+  });
+
+  it("占有率が80%未満の場合はsuccessを返すことを確認する", () => {
+    expect(getOccupancyColor(lot({ capacity: 10, current_count: 7 }))).toBe("success");
+  });
+
+  it("占有率が80%以上95%未満の場合はwarningを返すことを確認する", () => {
+    expect(getOccupancyColor(lot({ capacity: 10, current_count: 8 }))).toBe("warning");
+  });
+
+  it("占有率が95%以上の場合はerrorを返すことを確認する", () => {
+    expect(getOccupancyColor(lot({ capacity: 10, current_count: 10 }))).toBe("error");
+  });
+});
 
 describe("useParkingLotAvailability", () => {
   it("占有率が80%未満の場合はsuccess色になることを確認する", () => {
