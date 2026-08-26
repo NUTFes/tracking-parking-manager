@@ -15,7 +15,6 @@ READONLY）が別サービスとして担当。駐車場・デバイスの登録
 ## フロントエンド開発
 
 ```bash
-cp .env.example .env   # VITE_API_BASE_URL・VITE_GOOGLE_CLIENT_ID
 npm install
 npm run dev -- --port 5175   # vite.config.tsのデフォルト5173との混同に注意し--portを指定
 npm run build                 # 型チェック + 本番ビルド
