@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { MouseEvent } from "react";
 import { Box, IconButton, Paper, Popover, Typography } from "@mui/material";
 import type { ParkingLot } from "../api/types";
-import { CAMPUS_MAP_PINS } from "../campusMapPins";
 import { getOccupancyColor } from "../hooks/useParkingLotAvailability";
 import type { OccupancyColor } from "../hooks/useParkingLotAvailability";
 
@@ -19,13 +18,20 @@ const PIN_LABELS: Record<OccupancyColor, string> = {
 };
 
 export function CampusMap({ parkingLots }: Props) {
-  const [anchor, setAnchor] = useState<{ el: HTMLElement; pinName: string } | null>(null);
+  const [anchor, setAnchor] = useState<{ el: HTMLElement; lotId: number } | null>(null);
 
-  const handlePinClick = (event: MouseEvent<HTMLElement>, pinName: string) => {
-    setAnchor({ el: event.currentTarget, pinName });
+  const handlePinClick = (event: MouseEvent<HTMLElement>, lotId: number) => {
+    setAnchor({ el: event.currentTarget, lotId });
   };
 
-  const selectedLot = anchor ? parkingLots.find((lot) => lot.name === anchor.pinName) : undefined;
+  const selectedLot = anchor ? parkingLots.find((lot) => lot.id === anchor.lotId) : undefined;
+
+  // Position is set from admin-web's map editor (PATCH /parking-lots/{id}),
+  // not hardcoded here — a lot with no position yet just has no pin.
+  const pinnedLots = parkingLots.filter(
+    (lot): lot is ParkingLot & { x_percent: number; y_percent: number } =>
+      lot.x_percent != null && lot.y_percent != null,
+  );
 
   return (
     <Box
@@ -42,22 +48,19 @@ export function CampusMap({ parkingLots }: Props) {
     >
       <Box component="img" src="/campus-map.png" alt="キャンパスマップ" sx={{ display: "block", width: "100%", height: "auto" }} />
 
-      {CAMPUS_MAP_PINS.map((pin, index) => {
-        const lot = parkingLots.find((l) => l.name === pin.name);
-        // Unregistered pins get a neutral grey — everything else matches the
-        // same success/warning/error thresholds as the card's gauge.
-        const occupancyColor = lot ? getOccupancyColor(lot) : null;
-        const color = occupancyColor ? `${occupancyColor}.main` : "grey.500";
-        const label = occupancyColor ? PIN_LABELS[occupancyColor] : "-";
+      {pinnedLots.map((lot) => {
+        const occupancyColor = getOccupancyColor(lot);
+        const color = `${occupancyColor}.main`;
+        const label = PIN_LABELS[occupancyColor];
         return (
           <IconButton
-            key={`${pin.name}-${index}`}
-            onClick={(e) => handlePinClick(e, pin.name)}
-            aria-label={pin.name}
+            key={lot.id}
+            onClick={(e) => handlePinClick(e, lot.id)}
+            aria-label={lot.name}
             sx={{
               position: "absolute",
-              left: `${pin.xPercent}%`,
-              top: `${pin.yPercent}%`,
+              left: `${lot.x_percent}%`,
+              top: `${lot.y_percent}%`,
               transform: "translate(-50%, -100%)",
               width: { xs: 34, sm: 40 },
               height: { xs: 42, sm: 50 },
@@ -112,23 +115,17 @@ export function CampusMap({ parkingLots }: Props) {
       >
         <Paper sx={{ p: 2, minWidth: 160 }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-            {anchor?.pinName}
+            {selectedLot?.name}
           </Typography>
-          {selectedLot ? (
-            <Typography sx={{ mt: 0.5 }}>
-              <Typography component="span" variant="h5" sx={{ fontWeight: 700 }}>
-                {selectedLot.current_count}
-              </Typography>
-              <Typography component="span" variant="body2" color="text.secondary">
-                {" "}
-                / {selectedLot.capacity} 台
-              </Typography>
+          <Typography sx={{ mt: 0.5 }}>
+            <Typography component="span" variant="h5" sx={{ fontWeight: 700 }}>
+              {selectedLot?.current_count}
             </Typography>
-          ) : (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              未登録
+            <Typography component="span" variant="body2" color="text.secondary">
+              {" "}
+              / {selectedLot?.capacity} 台
             </Typography>
-          )}
+          </Typography>
         </Paper>
       </Popover>
     </Box>

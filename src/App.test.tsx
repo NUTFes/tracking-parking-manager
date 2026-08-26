@@ -45,7 +45,17 @@ describe("App", () => {
 
   it("サインイン済みの場合、ダッシュボード（駐車場一覧）を表示することを確認する", async () => {
     const lots: ParkingLot[] = [
-      { id: 1, name: "イチョウ通り", capacity: 10, current_count: 3, system_count: 0, has_device: false, created_at: "2026-08-15T00:00:00" },
+      {
+        id: 1,
+        name: "イチョウ通り",
+        capacity: 10,
+        current_count: 3,
+        system_count: 0,
+        has_device: false,
+        x_percent: 4.8,
+        y_percent: 35.5,
+        created_at: "2026-08-15T00:00:00",
+      },
     ];
     vi.spyOn(api, "listParkingLots").mockResolvedValue(lots);
 
