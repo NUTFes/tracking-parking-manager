@@ -24,7 +24,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 // adjust controls and only failing once the user actually tries to use them.
 // The server re-verifies on every real request regardless; this check carries
 // no security weight on its own.
-const NUTFES_EMAIL_PATTERN = /^\d{2}\.[a-z]\.[a-z]+\.nutfes@gmail\.com$/;
+const NUTFES_EMAIL_PATTERN = /^\d{2}\.[a-z]+\.[a-z]+\.nutfes@gmail\.com$/;
 
 // Decoded purely for display/format-checking — never trusted for
 // authorization. The server re-verifies the raw ID token's signature on every
