@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, ApiError } from "../api/client";
-import { useAuth } from "../auth/AuthContext";
+import { SESSION_EXPIRED_MESSAGE, useAuth } from "../auth/AuthContext";
+import { keycloakLogin } from "../auth/keycloak";
 
 export function useParkingLotAdjust(lotId: number, onAdjusted: () => void) {
   const { user, logout } = useAuth();
@@ -12,7 +13,9 @@ export function useParkingLotAdjust(lotId: number, onAdjusted: () => void) {
     setPending(true);
     setError(null);
     try {
-      await api.adjustParkingLot(lotId, { delta }, user.idToken);
+      // Keycloak's tokens are renewed as needed; Google's is the one from sign-in.
+      const idToken = keycloakLogin ? await keycloakLogin.freshIdToken() : user.idToken;
+      await api.adjustParkingLot(lotId, { delta }, idToken);
       onAdjusted();
     } catch (err) {
       // The Google ID token is captured once at sign-in and reused for every
@@ -22,7 +25,7 @@ export function useParkingLotAdjust(lotId: number, onAdjusted: () => void) {
       // AuthContext (shown on the login screen), not local state — this
       // component unmounts as soon as logout() clears `user`.
       if (err instanceof ApiError && err.status === 401) {
-        logout("サインインの有効期限が切れました。もう一度サインインしてください");
+        logout(SESSION_EXPIRED_MESSAGE);
       } else {
         setError((err as Error).message);
       }
