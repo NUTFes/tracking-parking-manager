@@ -40,6 +40,24 @@ API のレスポンス型を変更した場合は他の2つにも反映するこ
 - 表示用に `AuthContext` 内でIDトークンのペイロードをクライアント側デコードしてメールアドレスを
   取り出しているが、これは表示目的のみで検証には使わない（検証は常にサーバー側で行う）。
 
+### 共通認証（Keycloak）でのサインイン
+
+ビルド時に `VITE_KC_PUBLIC_URL`（KeycloakのURL）を設定すると、サインインがNUTMEG共通認証基盤
+（Keycloak）に切り替わる。未設定なら上の説明のとおりに動く。APIの `KC_PUBLIC_URL` と同時に切り替えること。
+
+- `src/auth/keycloak.ts` が [keycloak-js](https://www.keycloak.org/securing-apps/javascript-adapter) を
+  まとめて扱う。未設定なら `keycloakLogin` が `null` になり、他のファイルはそれで処理を分ける。
+- トークンは今までどおりメモリ上にのみ保持する。ページを開いたときにKeycloakのログイン状態を確かめ、
+  ログイン済みならそのまま使える（リロードしてもサインアウトしない）。確認には見えないiframe
+  （`public/silent-check-sso.html`）を使い、サードパーティCookieを使えないブラウザでは代わりに
+  Keycloakへ一度移動して戻ってくる。
+- 台数調整のたびに、期限の近いIDトークンを更新してから送る。更新を拒否されたら（他のプロダクトでの
+  サインアウト、アカウントの無効化など）`LoginForm` に戻る。Keycloakに届かないだけなら、サインインした
+  まま理由を表示する。
+- サインアウトするとKeycloakからもログアウトするので、他のNUTFesのプロダクトも使えなくなる。
+- KeycloakのクライアントIDは `trapa-manager`。戻り先のURLとして、公開URLの `/` と
+  `/silent-check-sso.html` の2つを登録しておく（完全一致で比べられる）。
+
 サーバー側の検証ロジック・許可リストとの違いの詳細は
 [api リポジトリのREADME](https://github.com/NUTFes/tracking-parking-api) を参照。
 

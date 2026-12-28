@@ -1,8 +1,27 @@
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import type { CredentialResponse } from "@react-oauth/google";
-import { Alert, Box, Card, CardContent, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useAuth } from "./AuthContext";
+import { keycloakLogin } from "./keycloak";
+import type { KeycloakLogin } from "./keycloak";
+
+function KeycloakSignIn({ keycloak }: { keycloak: KeycloakLogin }) {
+  return (
+    <>
+      <Button variant="contained" onClick={() => keycloak.login()}>
+        サインイン
+      </Button>
+      {/* Signed in to Keycloak, but with an account this app refuses: signing
+          in again would only come back with the same one. */}
+      {keycloak.isLoggedIn() && (
+        <Button size="small" onClick={() => keycloak.logout()}>
+          別のアカウントを使う
+        </Button>
+      )}
+    </>
+  );
+}
 
 export function LoginForm() {
   const { error, login } = useAuth();
@@ -33,7 +52,11 @@ export function LoginForm() {
             <Typography variant="body2" color="text.secondary" align="center">
               実行委員のGoogleアカウントでサインインしてください
             </Typography>
-            <GoogleLogin onSuccess={handleSuccess} onError={handleError} />
+            {keycloakLogin ? (
+              <KeycloakSignIn keycloak={keycloakLogin} />
+            ) : (
+              <GoogleLogin onSuccess={handleSuccess} onError={handleError} />
+            )}
             {displayedError && <Alert severity="error">{displayedError}</Alert>}
           </Stack>
         </CardContent>
